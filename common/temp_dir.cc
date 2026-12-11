@@ -23,7 +23,7 @@ TempDir::TempDir(absl::string_view custom_prefix) {
   }
   absl::string_view prefix = custom_prefix.empty() ? "temp_dir" : custom_prefix;
   const fs::path path_template = temp_root / absl::StrCat(prefix, "_XXXXXX");
-#if !defined(_MSC_VER)
+#if !defined(_WIN32)
   path_ = mkdtemp(path_template.string().data());
 #else
   FUZZTEST_LOG(FATAL) << "Windows is not supported yet.";

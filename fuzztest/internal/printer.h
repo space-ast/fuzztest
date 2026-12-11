@@ -46,9 +46,14 @@ void PrintValue(const Domain& domain,
                 const internal::corpus_type_t<Domain>& corpus_value,
                 RawSink out, PrintMode mode) {
   auto printer = domain.GetPrinter();
-  if constexpr (internal::Requires<decltype(printer)>(
-                    [&](auto t) -> decltype(t.PrintCorpusValue(
-                                    corpus_value, out, mode)) {})) {
+  // Pass the argument types to Requires instead of capturing the variables in
+  // the probe lambda: MSVC can't substitute captured variables used in a
+  // generic lambda's trailing return type.
+  if constexpr (internal::Requires<decltype(printer),
+                                   const internal::corpus_type_t<Domain>&,
+                                   RawSink, PrintMode>(
+                    [](auto t, auto&& cv, auto&& o, auto&& m)
+                        -> decltype(t.PrintCorpusValue(cv, o, m)) {})) {
     printer.PrintCorpusValue(corpus_value, out, mode);
   } else {
     printer.PrintUserValue(domain.GetValue(corpus_value), out, mode);

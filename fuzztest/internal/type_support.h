@@ -111,15 +111,18 @@ namespace type_support_internal {
 template <typename T>
 constexpr auto GetTypeName() {
   absl::string_view name, prefix, suffix;
-  name = __PRETTY_FUNCTION__;
 #if defined(__clang__)
+  name = __PRETTY_FUNCTION__;
   prefix = "GetTypeName() [T = ";
   suffix = "]";
 #elif defined(__GNUC__)
+  name = __PRETTY_FUNCTION__;
   prefix = "GetTypeName() [with T = ";
   suffix = "]";
 #else
-  return "<TYPE>";
+  // Compilers without __PRETTY_FUNCTION__ (e.g. MSVC) don't get a type name;
+  // return the same type as the paths below so that `auto` can be deduced.
+  return absl::string_view("<TYPE>");
 #endif
   // First we remove the prefix and suffix to get a fully qualified type name.
   ConsumePrefixUntil(name, prefix);
@@ -582,11 +585,12 @@ struct AutodetectAggregatePrinter {
   template <typename T>
   void PrintUserValue(const T& v, domain_implementor::RawSink out,
                       domain_implementor::PrintMode mode) {
-    std::tuple bound = DetectBindAggregate(v);
+    auto bound = DetectBindAggregate(v);
+    using BoundTuple = std::remove_reference_t<decltype(bound)>;
     const auto print_one = [&](auto I) {
       if (I > 0) absl::Format(out, ", ");
       AutodetectTypePrinter<
-          std::remove_reference_t<std::tuple_element_t<I, decltype(bound)>>>()
+          std::remove_reference_t<std::tuple_element_t<I, BoundTuple>>>()
           .PrintUserValue(std::get<I>(bound), out, mode);
     };
     absl::Format(out, "%s{", GetTypeNameIfUserDefined<T>());

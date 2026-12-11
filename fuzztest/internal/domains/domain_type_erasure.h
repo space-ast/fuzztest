@@ -241,10 +241,19 @@ class DomainModel final : public TypedDomainConcept<value_type_t<D>> {
                              absl::string_view)>
           element_formatter) const final {
     auto printer = domain_.GetPrinter();
-    if constexpr (Requires<decltype(printer)>(
-                      [&](auto t) -> decltype(t.PrintFormattedAggregateValue(
-                                      val.GetAs<CorpusType>(), out, mode,
-                                      prefix, suffix, element_formatter)) {})) {
+    // Pass the argument types to Requires instead of capturing the variables
+    // in the probe lambda: MSVC can't substitute captured variables used in a
+    // generic lambda's trailing return type.
+    using ElementFormatter = absl::FunctionRef<void(
+        domain_implementor::RawSink, size_t, absl::string_view)>;
+    if constexpr (Requires<decltype(printer), const CorpusType&,
+                           domain_implementor::RawSink,
+                           domain_implementor::PrintMode, absl::string_view,
+                           absl::string_view, ElementFormatter>(
+                      [](auto t, auto&& v, auto&& o, auto&& m, auto&& p,
+                         auto&& s, auto&& e)
+                          -> decltype(t.PrintFormattedAggregateValue(
+                              v, o, m, p, s, e)) {})) {
       printer.PrintFormattedAggregateValue(val.GetAs<CorpusType>(), out, mode,
                                            prefix, suffix, element_formatter);
     } else {

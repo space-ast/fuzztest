@@ -20,13 +20,13 @@
 #include <cstring>
 #include <variant>
 
-#if !defined(_MSC_VER)
+#if !defined(_WIN32)
 #include <fcntl.h>
 #include <poll.h>
 #include <spawn.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#endif  // !defined(_MSC_VER)
+#endif  // !defined(_WIN32)
 
 #include <future>
 #include <optional>
@@ -47,7 +47,7 @@
 #include "absl/types/span.h"
 #include "./common/logging.h"
 
-#if !defined(_MSC_VER)
+#if !defined(_WIN32)
 // Needed to pass the current environment to posix_spawn, which needs an
 // explicit envp without an option to inherit implicitly.
 extern char** environ;
@@ -55,7 +55,7 @@ extern char** environ;
 
 namespace fuzztest::internal {
 
-#if !defined(_MSC_VER) &&                     \
+#if !defined(_WIN32) &&                     \
     !(defined(__ANDROID_MIN_SDK_VERSION__) && \
       __ANDROID_MIN_SDK_VERSION__ < 28) &&    \
     !(defined(TARGET_OS_TV) && TARGET_OS_TV)
@@ -314,7 +314,7 @@ TerminationStatus SubProcess::Run(
   return TerminationStatus(status.get());
 }
 
-#endif  // !defined(_MSC_VER) && !(defined(__ANDROID_MIN_SDK_VERSION__) &&
+#endif  // !defined(_WIN32) && !(defined(__ANDROID_MIN_SDK_VERSION__) &&
         // __ANDROID_MIN_SDK_VERSION__ < 28)
 
 TerminationStatus RunCommandWithCallbacks(
@@ -324,7 +324,7 @@ TerminationStatus RunCommandWithCallbacks(
     absl::FunctionRef<bool()> should_stop,
     const std::optional<absl::flat_hash_map<std::string, std::string>>&
         environment) {
-#if defined(_MSC_VER)
+#if defined(_WIN32)
   FUZZTEST_LOG(FATAL) << "Subprocess library not implemented on Windows yet.";
 #elif defined(__ANDROID_MIN_SDK_VERSION__) && __ANDROID_MIN_SDK_VERSION__ < 28
   FUZZTEST_LOG(FATAL)

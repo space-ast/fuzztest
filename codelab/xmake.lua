@@ -1,0 +1,6 @@
+target("escaping_test")
+    set_kind("binary")
+    set_default(false)
+    add_files("**.cc")
+    add_deps("fuzztest")
+target_end()

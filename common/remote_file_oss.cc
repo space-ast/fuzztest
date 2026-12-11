@@ -18,16 +18,16 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
-#if !defined(_MSC_VER) && !defined(__ANDROID__) && !defined(__Fuchsia__) && \
+#if !defined(_WIN32) && !defined(__ANDROID__) && !defined(__Fuchsia__) && \
     !defined(__LLVM_LIBC__)
 #include <glob.h>
 #define FUZZTEST_HAS_OSS_GLOB
-#endif  // !defined(_MSC_VER) && !defined(__ANDROID__) &&
+#endif  // !defined(_WIN32) && !defined(__ANDROID__) &&
         // !defined(__Fuchsia__) && !defined(__LLVM_LIBC__)
 
-#if defined(_MSC_VER)
+#if defined(_WIN32)
 #include <windows.h>
-#endif  // defined(_MSC_VER)
+#endif  // defined(_WIN32)
 
 #include <algorithm>
 #include <cerrno>
@@ -283,7 +283,7 @@ absl::Status RemotePathTouchExistingFile(std::string_view path) {
         absl::StrCat("path: ", std::string(path), " does not exist."));
   }
 
-#if defined(_MSC_VER)
+#if defined(_WIN32)
   HANDLE file = CreateFileA(path.data(), GENERIC_READ, FILE_SHARE_READ, NULL,
                             OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
   if (file == INVALID_HANDLE_VALUE) {
