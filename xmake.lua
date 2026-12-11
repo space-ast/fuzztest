@@ -27,7 +27,6 @@ end
 
 target("fuzztest")
     set_kind("static")
-    set_default(false)
     add_includedirs(".", {public = true})
     add_defines("CENTIPEDE_DISABLE_RIEGELI")
     add_packages("abseil", "gtest", "re2", {public = true})
