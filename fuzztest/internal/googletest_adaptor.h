@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -28,6 +29,22 @@
 #include "./fuzztest/internal/runtime.h"
 
 namespace fuzztest::internal {
+
+// GoogleTest >= 1.14 才支持 SuppressEventForwarding(false) 重新开启事件转发，
+// 1.13 及更早版本只有无参的 SuppressEventForwarding()。
+template <typename T, typename = void>
+inline constexpr bool kHasReenableEventForwarding = false;
+template <typename T>
+inline constexpr bool kHasReenableEventForwarding<
+    T, std::void_t<decltype(std::declval<T&>().SuppressEventForwarding(false))>> =
+    true;
+
+template <typename Listeners>
+void ReenableEventForwardingIfSupported(Listeners& listeners) {
+  if constexpr (kHasReenableEventForwarding<Listeners>) {
+    listeners.SuppressEventForwarding(false);
+  }
+}
 
 class GTest_TestAdaptor : public ::testing::Test {
  public:
@@ -77,8 +94,8 @@ class GTest_TestAdaptor : public ::testing::Test {
         configuration.preprocess_crash_reproducing = [] {
           // EXPECT_EXIT disables event forwarding in gtest and as a result,
           // EXPECT/ASSERT-s are disabled. Here, we overwrite this option.
-          testing::UnitTest::GetInstance()->listeners().SuppressEventForwarding(
-              false);
+          auto& listeners = testing::UnitTest::GetInstance()->listeners();
+          ReenableEventForwardingIfSupported(listeners);
         };
         // `RunInUnitTestMode` is supposed to fail and we wish to show the
         // failure to the user. Directly running the test would terminate the

@@ -36,6 +36,9 @@ target("fuzztest")
         -- MinGW 下 abseil 依赖 winpthreads
         add_syslinks("pthread")
     end
+    -- 添加公共头文件
+    add_headerfiles("(fuzztest/**.h)")
+
     -- common：删掉测试辅助
     add_files("common/**.cc")
     remove_files("common/test_util.cc")
