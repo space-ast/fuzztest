@@ -38,6 +38,8 @@ target("fuzztest")
     end
     -- 添加公共头文件
     add_headerfiles("(fuzztest/**.h)")
+    add_headerfiles("(common/**.h)")
+    add_headerfiles("(framework_shared/**.h)")
 
     -- common：删掉测试辅助
     add_files("common/**.cc")
